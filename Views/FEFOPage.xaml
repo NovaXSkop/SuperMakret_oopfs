@@ -1,0 +1,236 @@
+<Page x:Class="SupermarketWarehouse.Views.FEFOPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      Background="#1A1F2E"
+      FontFamily="Segoe UI">
+
+    <Page.Resources>
+        <!-- Стиль рядків FEFO: перший рядок виділяється акцентним кольором -->
+        <Style x:Key="FEFORowStyle" TargetType="DataGridRow">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground"  Value="#E8EAF0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Style.Triggers>
+                <!-- Перша партія — найпріоритетніша, підсвічуємо -->
+                <DataTrigger Binding="{Binding IsFirst}" Value="True">
+                    <Setter Property="Background"  Value="#1F00D4AA"/>
+                    <Setter Property="FontWeight"  Value="SemiBold"/>
+                </DataTrigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Opacity" Value="0.85"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Page.Resources>
+
+    <Grid Margin="28,24,28,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ══════════════════════════════════════════
+             ЗАГОЛОВОК СТОРІНКИ
+             ══════════════════════════════════════════ -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,24">
+            <TextBlock Text="📋" FontSize="24"
+                       VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <StackPanel>
+                <TextBlock Text="Замовлення — Алгоритм FEFO"
+                           FontSize="22" FontWeight="Bold"
+                           Foreground="#E8EAF0"/>
+                <TextBlock Text="First Expired, First Out — відвантажуємо товари з найближчим терміном придатності першими"
+                           FontSize="12" Foreground="#8B90A0"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- ══════════════════════════════════════════
+             ПАНЕЛЬ УПРАВЛІННЯ: ФІЛЬТР + КНОПКА
+             ══════════════════════════════════════════ -->
+        <Border Grid.Row="1" Background="#242B3D"
+                CornerRadius="14" Padding="24,18"
+                Margin="0,0,0,20">
+            <Border.Effect>
+                <DropShadowEffect Color="#0D1520" BlurRadius="12"
+                                  ShadowDepth="2" Opacity="0.5"/>
+            </Border.Effect>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="160"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="Мінімальний залишок (днів):"
+                           VerticalAlignment="Center"
+                           Foreground="#C0C8DA" FontSize="14"
+                           Margin="0,0,16,0"/>
+
+                <!-- Поле введення мінімального залишку -->
+                <Border Grid.Column="1"
+                        Background="#1A1F2E" CornerRadius="8"
+                        BorderBrush="#3A4060" BorderThickness="1">
+                    <TextBox VerticalAlignment="Center"
+                             FontSize="16" FontWeight="Bold"
+                             Foreground="#00D4AA"
+                             TextAlignment="Center"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Padding="12,8">
+                        <TextBox.Text>
+                            <Binding Path="MinShelfLifeDays"
+                                     UpdateSourceTrigger="PropertyChanged">
+                                <Binding.ValidationRules>
+                                    <ExceptionValidationRule/>
+                                </Binding.ValidationRules>
+                            </Binding>
+                        </TextBox.Text>
+                    </TextBox>
+                </Border>
+
+                <!-- Пояснення -->
+                <TextBlock Grid.Column="2"
+                           Text="— відображаються партії з залишком більше вказаної кількості днів"
+                           VerticalAlignment="Center"
+                           Foreground="#6B7080" FontSize="12"
+                           Margin="16,0"/>
+
+                <!-- Кнопка формування замовлення -->
+                <Button Grid.Column="3"
+                        Command="{Binding GenerateCommand}"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Height="44" Width="250"
+                        ToolTip="Сформувати список партій за алгоритмом FEFO">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="📋" FontSize="14"
+                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="СФОРМУВАТИ ЗАМОВЛЕННЯ" FontSize="12" FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- ══════════════════════════════════════════
+             ТАБЛИЦЯ FEFO-РЕЗУЛЬТАТІВ
+             ══════════════════════════════════════════ -->
+        <Border Grid.Row="2" Background="#242B3D"
+                CornerRadius="16">
+            <Border.Effect>
+                <DropShadowEffect Color="#0D1520" BlurRadius="12"
+                                  ShadowDepth="2" Opacity="0.5"/>
+            </Border.Effect>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Підзаголовок таблиці із позначкою пріоритету -->
+                <Grid Grid.Row="0" Margin="20,16,20,8">
+                    <StackPanel HorizontalAlignment="Left">
+                        <TextBlock Text="Список партій для відвантаження"
+                                   FontSize="15" FontWeight="SemiBold"
+                                   Foreground="#E8EAF0"/>
+                        <!-- Позначка першого рядка -->
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <Border Width="14" Height="14" Background="#00D4AA"
+                                    CornerRadius="3" VerticalAlignment="Center"/>
+                            <TextBlock Text="  Пріоритет 1 — перша партія для відвантаження"
+                                       FontSize="11" Foreground="#8B90A0"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <!-- DataGrid із FEFO-результатом -->
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding SortedBatches}"
+                          Style="{StaticResource DarkGridStyle}"
+                          RowStyle="{StaticResource FEFORowStyle}">
+                    <DataGrid.Columns>
+                        <!-- Колонка пріоритету із спеціальним форматом для #1 -->
+                        <DataGridTemplateColumn Header="Пріоритет" Width="90">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock FontSize="14" FontWeight="Bold" Margin="0,0,6,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text"     Value="{Binding Priority}"/>
+                                                    <Setter Property="Foreground" Value="#8B90A0"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFirst}" Value="True">
+                                                            <Setter Property="Foreground" Value="#00D4AA"/>
+                                                            <Setter Property="Text" Value="🥇 1"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="Назва товару"
+                                            Binding="{Binding Name}"
+                                            Width="*" MinWidth="160"/>
+                        <DataGridTextColumn Header="Партія"
+                                            Binding="{Binding BatchNumber}"
+                                            Width="110"/>
+                        <DataGridTextColumn Header="Зона"
+                                            Binding="{Binding StorageZone}"
+                                            Width="100"/>
+                        <DataGridTextColumn Header="Термін придатності"
+                                            Binding="{Binding ExpiryDateDisplay}"
+                                            Width="130"/>
+
+                        <!-- Залишок днів із кольоровим підсвічуванням -->
+                        <DataGridTemplateColumn Header="Залишок (днів)" Width="110">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DaysLeft}"
+                                               FontWeight="Bold" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#00D4AA"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsFirst}" Value="True">
+                                                        <Setter Property="Foreground" Value="#00D4AA"/>
+                                                        <Setter Property="FontSize"   Value="14"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="К-сть (шт)"
+                                            Binding="{Binding Quantity}"
+                                            Width="90"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- ══════════════════════════════════════════
+             РЯДОК СТАТУСУ
+             ══════════════════════════════════════════ -->
+        <Border Grid.Row="3" Margin="0,16,0,0"
+                Background="#1E2436" CornerRadius="10"
+                Padding="20,12">
+            <TextBlock Text="{Binding StatusText}"
+                       FontSize="13" Foreground="#8B90A0"
+                       VerticalAlignment="Center"/>
+        </Border>
+
+    </Grid>
+</Page>

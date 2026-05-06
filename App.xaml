@@ -1,0 +1,183 @@
+<Application x:Class="SupermarketWarehouse.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:converters="clr-namespace:SupermarketWarehouse.Converters"
+             StartupUri="MainWindow.xaml">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Material Design: темна тема, базовий колір — Teal -->
+                <materialDesign:BundledTheme BaseTheme="Dark"
+                                             PrimaryColor="Teal"
+                                             SecondaryColor="LightGreen"/>
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Defaults.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- ════════════════════════════════════════
+                 КОЛЬОРОВА СХЕМА ПРОЄКТУ
+                 ════════════════════════════════════════ -->
+            <SolidColorBrush x:Key="BgBrush"       Color="#1A1F2E"/>
+            <SolidColorBrush x:Key="CardBrush"     Color="#242B3D"/>
+            <SolidColorBrush x:Key="SidebarBrush"  Color="#141820"/>
+            <SolidColorBrush x:Key="AccentBrush"   Color="#00D4AA"/>
+            <SolidColorBrush x:Key="TextBrush"     Color="#E8EAF0"/>
+            <SolidColorBrush x:Key="SubTextBrush"  Color="#8B90A0"/>
+            <SolidColorBrush x:Key="BorderBrush2"  Color="#2A3048"/>
+            <SolidColorBrush x:Key="HoverBrush"    Color="#1E2436"/>
+            <SolidColorBrush x:Key="DangerBrush"   Color="#FF4444"/>
+            <SolidColorBrush x:Key="WarningBrush"  Color="#FFB800"/>
+
+            <!-- Конвертери -->
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+            <converters:HexToBrushConverter x:Key="HexToBrush"/>
+
+            <!-- ════════════════════════════════════════
+                 СТИЛЬ НАВІГАЦІЙНИХ КНОПОК (ліва панель)
+                 ════════════════════════════════════════ -->
+            <Style x:Key="NavButtonStyle" TargetType="Button">
+                <Setter Property="Background"              Value="Transparent"/>
+                <Setter Property="Foreground"              Value="#8B90A0"/>
+                <Setter Property="BorderThickness"         Value="0"/>
+                <Setter Property="FontFamily"              Value="Segoe UI"/>
+                <Setter Property="FontSize"                Value="13"/>
+                <Setter Property="Padding"                 Value="0"/>
+                <Setter Property="Cursor"                  Value="Hand"/>
+                <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="8"
+                                    Margin="10,2">
+                                <ContentPresenter Margin="14,11"
+                                                  HorizontalAlignment="Left"
+                                                  VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#1E2436"/>
+                                    <Setter Property="Foreground" Value="#C8D0E0"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Активна (вибрана) кнопка навігації -->
+            <Style x:Key="NavButtonActiveStyle" TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
+                <Setter Property="Background" Value="#162230"/>
+                <Setter Property="Foreground" Value="#00D4AA"/>
+            </Style>
+
+            <!-- ════════════════════════════════════════
+                 СТИЛЬ КНОПОК ДІЇ (акцентний колір)
+                 ════════════════════════════════════════ -->
+            <Style x:Key="AccentButtonStyle" TargetType="Button">
+                <Setter Property="Background"      Value="#00D4AA"/>
+                <Setter Property="Foreground"      Value="#0D1520"/>
+                <Setter Property="FontWeight"      Value="Bold"/>
+                <Setter Property="FontSize"        Value="13"/>
+                <Setter Property="FontFamily"      Value="Segoe UI"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Cursor"          Value="Hand"/>
+                <Setter Property="Padding"         Value="0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="10"
+                                    BorderThickness="2"
+                                    BorderBrush="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  Margin="20,11"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#00BBAA"/>
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#00EEC0"/>
+                                </Trigger>
+                                <!-- Вимкнена кнопка: напівпрозора — видно, але явно неактивна -->
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Bd" Property="Background"    Value="#1E3040"/>
+                                    <Setter TargetName="Bd" Property="BorderBrush"   Value="#2A4060"/>
+                                    <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
+                                    <Setter Property="Foreground" Value="#4A7A8A"/>
+                                    <Setter Property="Cursor"     Value="Arrow"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- ════════════════════════════════════════
+                 СТИЛЬ КНОПКИ "НЕБЕЗПЕКА" (HACCP)
+                 ════════════════════════════════════════ -->
+            <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+                <Setter Property="Background" Value="#FF4444"/>
+                <Setter Property="Foreground" Value="White"/>
+            </Style>
+
+            <!-- ════════════════════════════════════════
+                 ГЛОБАЛЬНИЙ СТИЛЬ DataGrid
+                 ════════════════════════════════════════ -->
+            <Style x:Key="DarkGridStyle" TargetType="DataGrid">
+                <Setter Property="Background"           Value="#1A1F2E"/>
+                <Setter Property="Foreground"           Value="#E8EAF0"/>
+                <Setter Property="BorderThickness"      Value="0"/>
+                <Setter Property="GridLinesVisibility"  Value="Horizontal"/>
+                <Setter Property="HorizontalGridLinesBrush" Value="#222A3A"/>
+                <Setter Property="RowBackground"        Value="Transparent"/>
+                <Setter Property="AlternatingRowBackground" Value="#1E2438"/>
+                <Setter Property="SelectionMode"        Value="Single"/>
+                <Setter Property="SelectionUnit"        Value="FullRow"/>
+                <Setter Property="AutoGenerateColumns"  Value="False"/>
+                <Setter Property="CanUserAddRows"       Value="False"/>
+                <Setter Property="CanUserDeleteRows"    Value="False"/>
+                <Setter Property="CanUserResizeRows"    Value="False"/>
+                <Setter Property="IsReadOnly"           Value="True"/>
+                <Setter Property="FontFamily"           Value="Segoe UI"/>
+                <Setter Property="FontSize"             Value="13"/>
+                <Setter Property="ColumnHeaderStyle">
+                    <Setter.Value>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background"   Value="#1A1F2E"/>
+                            <Setter Property="Foreground"   Value="#8B90A0"/>
+                            <Setter Property="FontWeight"   Value="SemiBold"/>
+                            <Setter Property="FontSize"     Value="11"/>
+                            <Setter Property="Padding"      Value="12,10"/>
+                            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                            <Setter Property="BorderBrush"  Value="#2A3048"/>
+                        </Style>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="CellStyle">
+                    <Setter.Value>
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="Padding"         Value="12,8"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="DataGridCell">
+                                        <Border Padding="12,8"
+                                                Background="{TemplateBinding Background}"
+                                                BorderThickness="0">
+                                            <ContentPresenter VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

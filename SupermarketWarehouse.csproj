@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>SupermarketWarehouse</RootNamespace>
+    <AssemblyName>SupermarketWarehouse</AssemblyName>
+    <SuppressImplicitGitSourceLink>true</SuppressImplicitGitSourceLink>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Бібліотека Material Design для WPF -->
+    <PackageReference Include="MaterialDesignThemes" Version="4.6.0" />
+    <!-- Бібліотека LiveCharts для кругової діаграми -->
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.0-rc4.5" />
+  </ItemGroup>
+
+</Project>

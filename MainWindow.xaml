@@ -1,0 +1,137 @@
+<Window x:Class="SupermarketWarehouse.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Склад Супермаркету — Система обліку продовольчих товарів"
+        Height="820" Width="1280"
+        MinHeight="680" MinWidth="1000"
+        WindowStartupLocation="CenterScreen"
+        Background="#1A1F2E"
+        FontFamily="Segoe UI"
+        TextElement.Foreground="#E8EAF0"
+        TextElement.FontSize="13"
+        TextOptions.TextFormattingMode="Display">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <!-- Бокова навігаційна панель (220px) -->
+            <ColumnDefinition Width="220"/>
+            <!-- Основний контент -->
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ════════════════════════════════════════════════
+             ЛІВА НАВІГАЦІЙНА ПАНЕЛЬ
+             ════════════════════════════════════════════════ -->
+        <Border Grid.Column="0" Background="#141820">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Логотип та назва системи -->
+                <StackPanel Grid.Row="0" Margin="0,28,0,24">
+                    <TextBlock Text="🏪"
+                               FontSize="36"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="СКЛАД СИСТЕМИ"
+                               FontSize="10"
+                               FontWeight="Bold"
+                               Foreground="#00D4AA"
+                               HorizontalAlignment="Center"
+                               Margin="0,8,0,3">
+                        <TextBlock.LayoutTransform>
+                            <ScaleTransform/>
+                        </TextBlock.LayoutTransform>
+                    </TextBlock>
+                    <TextBlock Text="Продовольчий супермаркет"
+                               FontSize="10"
+                               Foreground="#6B7080"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Margin="12,0"/>
+                    <!-- Тонкий роздільник -->
+                    <Border Height="1"
+                            Background="#2A3048"
+                            Margin="20,16,20,0"/>
+                </StackPanel>
+
+                <!-- Кнопки навігаційного меню -->
+                <StackPanel Grid.Row="1" Margin="0,8,0,0">
+
+                    <!-- Пункт 1: Dashboard -->
+                    <Button x:Name="BtnDashboard"
+                            Style="{StaticResource NavButtonActiveStyle}"
+                            Click="BtnDashboard_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="📦" FontSize="15" VerticalAlignment="Center"/>
+                            <TextBlock Text="  Склад (Dashboard)"
+                                       VerticalAlignment="Center"
+                                       Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Пункт 2: Додати товар -->
+                    <Button x:Name="BtnAddProduct"
+                            Style="{StaticResource NavButtonStyle}"
+                            Click="BtnAddProduct_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="➕" FontSize="15" VerticalAlignment="Center"/>
+                            <TextBlock Text="  Додати товар"
+                                       VerticalAlignment="Center"
+                                       Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Пункт 3: Замовлення FEFO -->
+                    <Button x:Name="BtnFEFO"
+                            Style="{StaticResource NavButtonStyle}"
+                            Click="BtnFEFO_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="📋" FontSize="15" VerticalAlignment="Center"/>
+                            <TextBlock Text="  Замовлення (FEFO)"
+                                       VerticalAlignment="Center"
+                                       Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Пункт 4: HACCP -->
+                    <Button x:Name="BtnHACCP"
+                            Style="{StaticResource NavButtonStyle}"
+                            Click="BtnHACCP_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⚠️" FontSize="15" VerticalAlignment="Center"/>
+                            <TextBlock Text="  Сповіщення HACCP"
+                                       VerticalAlignment="Center"
+                                       Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+
+                </StackPanel>
+
+                <!-- Нижня частина панелі -->
+                <StackPanel Grid.Row="2" Margin="0,0,0,16">
+                    <Border Height="1" Background="#2A3048" Margin="20,0,20,12"/>
+                    <TextBlock Text="Супермаркет | .UA"
+                               FontSize="10"
+                               Foreground="#4A5060"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center"/>
+                </StackPanel>
+
+            </Grid>
+        </Border>
+
+        <!-- ════════════════════════════════════════════════
+             ПРАВИЙ БЛОК — ФРЕЙМ ДЛЯ СТОРІНОК
+             ════════════════════════════════════════════════ -->
+        <Frame x:Name="MainFrame"
+               Grid.Column="1"
+               NavigationUIVisibility="Hidden"
+               Background="#1A1F2E"/>
+
+    </Grid>
+</Window>
